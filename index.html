@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Kamenomil - Průvodce Minerály</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #FDFCF9;
+            color: #2C2C2C;
+        }
+
+        :root {
+            --primary: #8B6F47;
+            --earth-dark: #5C4033;
+            --accent: #9B59B6;
+            --success: #6B8E23;
+            --warning: #CD853F;
+            --border: #E8E8E8;
+            --bg: #FDFCF9;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+        }
+
+        header {
+            background: linear-gradient(135deg, #8B6F47 0%, #5C4033 100%);
+            color: white;
+            padding: 1rem;
+            padding-top: max(1rem, env(safe-area-inset-top));
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.65rem 0.75rem;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1rem;
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .photo-box {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #E8E8E8 0%, #D7CCC8 100%);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-box.has-photo {
+            border-color: var(--success);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8B6F47, #5C4033);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #9B59B6;
+            color: white;
+        }
+
+        .btn-success {
+            background: #6B8E23;
+            color: white;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        .info-box {
+            background: rgba(155, 89, 182, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: #2C2C2C;
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-card h3 {
+            color: var(--primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            margin-bottom: 0.6rem;
+            background: #F5F5F5;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: #2C2C2C;
+            font-size: 0.9rem;
+            text-align: left;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:active {
+            background: #D4A574;
+            color: white;
+            border-color: var(--primary);
+            transform: translateX(3px);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, rgba(107, 142, 35, 0.08) 0%, rgba(212, 165, 116, 0.08) 100%);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-box h2 {
+            color: #5C4033;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .property {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.85rem;
+        }
+
+        .property:last-child {
+            border-bottom: none;
+        }
+
+        .property strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .find-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .find-item h3 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .find-meta {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 0.4rem;
+        }
+
+        .find-photo {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin: 0.6rem 0;
+        }
+
+        .find-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+
+        .find-buttons button {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.1s ease;
+        }
+
+        .find-buttons button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-edit {
+            background: #D4A574;
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(220, 20, 20, 0.15);
+            color: #DC143C;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #888;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #D4A574 0%, #8B6F47 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            padding: 1rem;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 95vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+        }
+
+        .modal-header {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #2C2C2C;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 111, 71, 0.1);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1rem;
+            right: 1rem;
+            background: var(--success);
+            color: white;
+            padding: 0.9rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+            z-index: 200;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .progress {
+            width: 100%;
+            height: 5px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-height: 600px) {
+            header h1 {
+                font-size: 1.1rem;
+                margin-bottom: 0.4rem;
+            }
+            .nav-btn {
+                font-size: 0.75rem;
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🪨 Kamenomil</h1>
+            <nav>
+                <button class="nav-btn active" onclick="showSection('camera')">📷 Fotka</button>
+                <button class="nav-btn" onclick="showSection('guide')">🔍 Průvodce</button>
+                <button class="nav-btn" onclick="showSection('collection')">📚 Sbírka</button>
+            </nav>
+        </header>
+
+        <div class="content">
+            <!-- FOTKA SEKCE -->
+            <div class="section visible" id="camera">
+                <div class="info-box">
+                    📸 Vyfotografuj nebo vyber fotku. Dobré osvětlení pomáhá!
+                </div>
+
+                <div class="photo-box" id="photoBox">
+                    Fotka se zobrazí zde
+                </div>
+
+                <label class="btn btn-primary">
+                    📷 Fotoaparát
+                    <input type="file" accept="image/*" capture="environment" onchange="loadPhoto(event)" style="display:none;">
+                </label>
+
+                <label class="btn btn-primary">
+                    🖼️ Z galerie
+                    <input type="file" accept="image/*" onchange="loadPhoto(event)" style="display:none;">
+                </label>
+
+                <button class="btn btn-secondary" id="analyzeBtn" onclick="analyzePhoto()" style="display:none;">
+                    🔬 Analyzovat
+                </button>
+
+                <button class="btn btn-success" id="guideBtn" onclick="startGuide()" style="display:none;">
+                    ✨ Spustit Průvodce
+                </button>
+            </div>
+
+            <!-- PRŮVODCE SEKCE -->
+            <div class="section" id="guide">
+                <div class="info-box">
+                    🔍 Odpovídej na otázky - pomůžu určit co jsi našel!
+                </div>
+                <div id="guideContent"></div>
+            </div>
+
+            <!-- SBÍRKA SEKCE -->
+            <div class="section" id="collection">
+                <div id="collectionContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODÁLNÍ OKNO -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Uložit nález</span>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Minerál/Hornina *</label>
+                <input type="text" id="mineralInput" placeholder="Např. Křemen...">
+            </div>
+            <div class="form-group">
+                <label>Lokalita</label>
+                <input type="text" id="locationInput" placeholder="Kde jsi to našel">
+            </div>
+            <div class="form-group">
+                <label>Poznámky</label>
+                <textarea id="notesInput" placeholder="Co vidíš, jak vypadá..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Datum</label>
+                <input type="date" id="dateInput">
+            </div>
+            <button class="btn btn-success" onclick="saveFind()">💾 Uložit</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATABÁZE MINERÁLŮ =====
+        const mineraly = {
+            quartz: {
+                jmeno: 'Křemen',
+                barva: ['Čirý', 'Bílý', 'Fialový (Améthyst)', 'Kouřový'],
+                tvrdost: '7',
+                lesk: 'Sklenitý',
+                krystal: 'Trigonální',
+                karakteristika: 'Velmi tvrdý, průhledný, časté v přírodě'
+            },
+            feldspar: {
+                jmeno: 'Živec',
+                barva: ['Bílý', 'Růžový', 'Šedý'],
+                tvrdost: '6-6.5',
+                lesk: 'Sklenitý',
+                krystal: 'Triklinická',
+                charakteristika: 'Nejčastější minerál, dvě štěpnosti'
+            },
+            mica: {
+                jmeno: 'Slída',
+                barva: ['Hnědá', 'Čirá'],
+                tvrdost: '2.5-3',
+                lesk: 'Perleťový',
+                krystal: 'Monoklinická',
+                charakteristika: 'Štěpí se na tenké lístky'
+            },
+            calcite: {
+                jmeno: 'Kalcit',
+                barva: ['Bílý', 'Žlutý', 'Růžový'],
+                tvrdost: '3',
+                lesk: 'Sklenitý',
+                krystal: 'Trigonální',
+                charakteristika: 'Bublá v kyselině'
+            },
+            magnetite: {
+                jmeno: 'Magnetit',
+                barva: ['Černá'],
+                tvrdost: '5.5-6.5',
+                lesk: 'Metalický',
+                krystal: 'Kubická',
+                charakteristika: 'Magnetický, přitahuje kompas'
+            },
+            limonite: {
+                jmeno: 'Limonit',
+                barva: ['Hnědá', 'Ochrová'],
+                tvrdost: '4-5.5',
+                lesk: 'Matný',
+                krystal: 'Amorfní',
+                charakteristika: 'Železná rez, měkčí'
+            },
+            granite: {
+                jmeno: 'Granit',
+                barva: ['Šedá', 'Růžová'],
+                tvrdost: '6-7',
+                lesk: 'Sklenitý',
+                krystal: 'Zrnitá',
+                charakteristika: 'Vidět krystaly, velmi tvrdá'
+            },
+            basalt: {
+                jmeno: 'Čedič',
+                barva: ['Černá'],
+                tvrdost: '6',
+                lesk: 'Matný',
+                krystal: 'Vulkanická',
+                charakteristika: 'Černá vulkanická hornina'
+            },
+            gypsum: {
+                jmeno: 'Sádrovec',
+                barva: ['Bílá'],
+                tvrdost: '2',
+                lesk: 'Sklenitý',
+                krystal: 'Monoklinická',
+                charakteristika: 'Velmi měkký, škrábnutelný nožem'
+            },
+            pyrite: {
+                jmeno: 'Pyryt',
+                barva: ['Zlatá'],
+                tvrdost: '6-6.5',
+                lesk: 'Metalický',
+                krystal: 'Kubická',
+                charakteristika: 'Zlatý lesk, ale tvrdší než zlato'
+            }
+        };
+
+        // ===== STAV =====
+        let currentPhoto = null;
+        let currentFind = null;
+        let guideAnswers = {};
+        let guideStep = 0;
+
+        const otazky = [
+            {
+                id: 'barva',
+                text: '🎨 Jaká je barva?',
+                options: ['Čirý/Průhledný', 'Bílý', 'Šedý', 'Černý', 'Hnědý', 'Fialový', 'Zlatý', 'Červený']
+            },
+            {
+                id: 'tvrdost',
+                text: '💎 Jak tvrdý? (Zkus škrábat)',
+                options: ['Měkký (nehtem)', 'Středně tvrdý', 'Tvrdý (jen ocelí)', 'Velmi tvrdý']
+            },
+            {
+                id: 'lesk',
+                text: '✨ Jak se leská?',
+                options: ['Sklenitý', 'Matný', 'Metalický', 'Perleťový']
+            },
+            {
+                id: 'struktura',
+                text: '🔷 Struktura?',
+                options: ['Krystalický', 'Zrnitý', 'Rozlámaný', 'Bez struktury']
+            },
+            {
+                id: 'lokalita',
+                text: '📍 Kde jsi to našel?',
+                options: ['U Slavonice', 'U Znojma', 'Jinde']
+            },
+            {
+                id: 'zvlastni',
+                text: '⚡ Zvláštní?',
+                options: ['Je těžký', 'Je lehký', 'Magnetický', 'Nic zvláštního']
+            }
+        ];
+
+        // ===== INICIALIZACE =====
+        document.addEventListener('DOMContentLoaded', function() {
+            setDateInput();
+            loadCollection();
+        });
+
+        function showSection(name) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+            document.getElementById(name).classList.add('visible');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ===== FOTOGRAFIE =====
+        function loadPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                currentPhoto = ev.target.result;
+                const box = document.getElementById('photoBox');
+                box.innerHTML = '<img src="' + currentPhoto + '" alt="Fotka">';
+                box.classList.add('has-photo');
+                
+                document.getElementById('analyzeBtn').style.display = 'flex';
+                document.getElementById('guideBtn').style.display = 'flex';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzePhoto() {
+            if (!currentPhoto) return;
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                canvas.width = Math.min(img.width, 100);
+                canvas.height = Math.min(img.height, 100);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imgData.data;
+                
+                let r = 0, g = 0, b = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    r += data[i];
+                    g += data[i + 1];
+                    b += data[i + 2];
+                }
+                const cnt = data.length / 4;
+                r = Math.round(r / cnt);
+                g = Math.round(g / cnt);
+                b = Math.round(b / cnt);
+
+                let guess = 'quartz';
+                if (Math.max(r,g,b) < 100) {
+                    guess = 'magnetite';
+                } else if (r > g && r > b && r > 150) {
+                    guess = 'limonite';
+                } else if (Math.max(r,g,b) > 200) {
+                    guess = 'gypsum';
+                } else if (b > r && b > g) {
+                    guess = 'quartz';
+                } else if (Math.abs(r-g) < 20 && Math.abs(g-b) < 20) {
+                    guess = 'granite';
+                }
+
+                showResult(guess);
+            };
+            img.src = currentPhoto;
+        }
+
+        function showResult(key) {
+            const m = mineraly[key];
+            if (!m) return;
+
+            let html = '<div class="result-box">';
+            html += '<h2>' + m.jmeno + '</h2>';
+            html += '<div class="property"><strong>Barva:</strong> ' + m.barva.join(', ') + '</div>';
+            html += '<div class="property"><strong>Tvrdost:</strong> ' + m.tvrdost + '</div>';
+            html += '<div class="property"><strong>Lesk:</strong> ' + m.lesk + '</div>';
+            html += '<div class="property"><strong>Charakteristika:</strong> ' + m.karakteristika + '</div>';
+            html += '</div>';
+            html += '<button class="btn btn-success" onclick="openSaveModal(\'' + key + '\', \'' + m.jmeno + '\')">💾 Uložit</button>';
+
+            document.getElementById('guideContent').innerHTML = html;
+            showSection('guide');
+        }
+
+        // ===== PRŮVODCE =====
+        function startGuide() {
+            guideAnswers = {};
+            guideStep = 0;
+            showQuestion();
+            showSection('guide');
+        }
+
+        function showQuestion() {
+            if (guideStep >= otazky.length) {
+                calculateResult();
+                return;
+            }
+
+            const q = otazky[guideStep];
+            const pct = Math.round((guideStep / otazky.length) * 100);
+
+            let html = '<div class="progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+            html += '<div class="question-card"><h3>' + q.text + '</h3>';
+            
+            q.options.forEach((opt, i) => {
+                html += '<button class="option-btn" onclick="answerQuestion(\'' + q.id + '\', \'' + opt.replace(/'/g, "\\'") + '\')">' + opt + '</button>';
+            });
+            html += '</div>';
+
+            document.getElementById('guideContent').innerHTML = html;
+        }
+
+        function answerQuestion(qid, answer) {
+            guideAnswers[qid] = answer;
+            guideStep++;
+            showQuestion();
+        }
+
+        function calculateResult() {
+            let scores = {};
+            Object.keys(mineraly).forEach(k => scores[k] = 0);
+
+            // Bodování
+            if (guideAnswers.barva) {
+                if (guideAnswers.barva.includes('Čirý')) scores.quartz += 3;
+                if (guideAnswers.barva.includes('Bílý')) scores.feldspar += 2;
+                if (guideAnswers.barva.includes('Černý')) scores.magnetite += 3;
+                if (guideAnswers.barva.includes('Hnědý')) { scores.limonite += 3; scores.mica += 1; }
+                if (guideAnswers.barva.includes('Fialový')) scores.quartz += 2;
+                if (guideAnswers.barva.includes('Zlatý')) scores.pyrite += 3;
+            }
+
+            if (guideAnswers.tvrdost) {
+                if (guideAnswers.tvrdost.includes('Měkký')) { scores.gypsum += 3; scores.mica += 3; }
+                if (guideAnswers.tvrdost.includes('Středně')) { scores.calcite += 3; scores.magnetite += 2; }
+                if (guideAnswers.tvrdost.includes('Tvrdý')) { scores.pyrite += 3; scores.magnetite += 2; }
+                if (guideAnswers.tvrdost.includes('Velmi')) { scores.quartz += 3; scores.granite += 2; }
+            }
+
+            if (guideAnswers.lesk) {
+                if (guideAnswers.lesk.includes('Sklenitý')) { scores.quartz += 2; scores.feldspar += 2; }
+                if (guideAnswers.lesk.includes('Metalický')) { scores.pyrite += 3; scores.magnetite += 3; }
+                if (guideAnswers.lesk.includes('Matný')) { scores.basalt += 2; scores.granite += 1; }
+                if (guideAnswers.lesk.includes('Perleťový')) scores.mica += 3;
+            }
+
+            const best = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            showResult(best);
+        }
+
+        // ===== ULOŽENÍ =====
+        function openSaveModal(key, name) {
+            currentFind = { key: key, name: name, photo: currentPhoto };
+            document.getElementById('mineralInput').value = name;
+            document.getElementById('locationInput').value = '';
+            document.getElementById('notesInput').value = '';
+            setDateInput();
+            document.getElementById('modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('open');
+        }
+
+        function setDateInput() {
+            const d = new Date();
+            const s = d.toISOString().split('T')[0];
+            document.getElementById('dateInput').value = s;
+        }
+
+        function saveFind() {
+            if (!currentFind) return;
+
+            const find = {
+                id: Date.now(),
+                name: document.getElementById('mineralInput').value || 'Neznámý',
+                location: document.getElementById('locationInput').value,
+                notes: document.getElementById('notesInput').value,
+                date: document.getElementById('dateInput').value,
+                photo: currentFind.photo
+            };
+
+            if (!find.name) {
+                showToast('⚠️ Zadej název');
+                return;
+            }
+
+            let finds = JSON.parse(localStorage.getItem('finds') || '[]');
+            finds.push(find);
+            localStorage.setItem('finds', JSON.stringify(finds));
+
+            closeModal();
+            showToast('✅ ' + find.name + ' uložen!');
+            loadCollection();
+            showSection('collection');
+            currentPhoto = null;
+        }
+
+        // ===== SBÍRKA =====
+        function loadCollection() {
+            const finds = JSON.parse(localStorage.getItem('finds') || '[]');
+            let html = '';
+
+            html += '<div class="stats">';
+            html += '<div class="stat"><div class="stat-num">' + finds.length + '</div><div class="stat-label">Nálezů</div></div>';
+            const types = new Set(finds.map(f => f.name));
+            html += '<div class="stat"><div class="stat-num">' + types.size + '</div><div class="stat-label">Druhů</div></div>';
+            html += '</div>';
+
+            if (finds.length === 0) {
+                html += '<div class="empty-state"><div class="empty-icon">🪨</div><p>Zatím žádné nálezy</p></div>';
+            } else {
+                finds.reverse().forEach(find => {
+                    html += '<div class="find-item">';
+                    html += '<h3>' + find.name + '</h3>';
+                    html += '<div class="find-meta">' + find.date;
+                    if (find.location) html += ' • 📍 ' + find.location;
+                    html += '</div>';
+                    if (find.photo) html += '<img src="' + find.photo + '" class="find-photo" alt="">';
+                    if (find.notes) html += '<div class="find-meta">' + find.notes + '</div>';
+                    html += '<div class="find-buttons">';
+                    html += '<button class="btn-edit" onclick="editFind(' + find.id + ')">✏️ Editovat</button>';
+                    html += '<button class="btn-delete" onclick="deleteFind(' + find.id + ')">🗑️ Smazat</button>';
+                    html += '</div></div>';
+                });
+            }
+
+            document.getElementById('collectionContent').innerHTML = html;
+        }
+
+        function editFind(id) {
+            const finds = JSON.parse(localStorage.getItem('finds') || '[]');
+            const find = finds.find(f => f.id === id);
+            if (!find) return;
+
+            currentFind = { ...find };
+            document.getElementById('mineralInput').value = find.name;
+            document.getElementById('locationInput').value = find.location;
+            document.getElementById('notesInput').value = find.notes;
+            document.getElementById('dateInput').value = find.date;
+            document.getElementById('modal').classList.add('open');
+        }
+
+        function deleteFind(id) {
+            if (!confirm('Opravdu smazat?')) return;
+            let finds = JSON.parse(localStorage.getItem('finds') || '[]');
+            finds = finds.filter(f => f.id !== id);
+            localStorage.setItem('finds', JSON.stringify(finds));
+            showToast('🗑️ Smazáno');
+            loadCollection();
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
